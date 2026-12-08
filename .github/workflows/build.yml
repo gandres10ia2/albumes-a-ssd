@@ -1,0 +1,45 @@
+name: Compilar IPA
+
+on:
+  push:
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  build:
+    runs-on: macos-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Generar proyecto de Xcode
+        run: |
+          brew install xcodegen
+          xcodegen generate
+
+      - name: Compilar sin firmar
+        run: |
+          xcodebuild -project AlbumesASSD.xcodeproj -target AlbumesASSD \
+            -configuration Release -sdk iphoneos \
+            SYMROOT="$PWD/build" \
+            CODE_SIGNING_ALLOWED=NO CODE_SIGNING_REQUIRED=NO CODE_SIGN_IDENTITY="" \
+            build
+
+      - name: Empaquetar IPA
+        run: |
+          mkdir Payload
+          cp -R build/Release-iphoneos/AlbumesASSD.app Payload/
+          zip -qry AlbumesASSD.ipa Payload
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: AlbumesASSD
+          path: AlbumesASSD.ipa
+
+      - name: Publicar descarga
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: build-${{ github.run_number }}
+          name: Álbumes a SSD (build ${{ github.run_number }})
+          files: AlbumesASSD.ipa
