@@ -1,0 +1,12 @@
+name: Prueba runner
+
+on:
+  push:
+    paths: [".github/workflows/prueba.yml"]
+  workflow_dispatch:
+
+jobs:
+  prueba:
+    runs-on: ubuntu-latest
+    steps:
+      - run: echo "Actions funciona"
